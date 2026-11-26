@@ -105,7 +105,7 @@ Everything between the two `---` lines at the top of `index.md`.
 
 ### Everything below the frontmatter
 
-Regular Markdown, and it's the body of the project page. Headings, **bold**, lists, tables, code blocks with syntax highlighting, blockquotes, and inline images all work. Write as much or as little as you want.
+Regular Markdown, and it's the body of the project page. Headings, **bold**, lists, tables, code blocks with syntax highlighting, blockquotes, and inline images all work. Math works too: `$inline$` and `$$display$$` LaTeX are rendered by KaTeX at build time (so a literal dollar sign needs escaping as `\$`). Write as much or as little as you want.
 
 ---
 
