@@ -13,9 +13,9 @@ coverAlt: "3D-printed grey bicopter test rig on a wooden floor: a pivoting arm w
 # TODO: confirm dates before publishing. Earliest dated note is 2026-11-11.
 category: "personal"
 dateStart: 2026-11-11
-dateEnd: 2026-11-25
+dateEnd: 2026-11-26
 
-tags: ["MPC", "Kalman Filter", "System Identification", "Quadratic Programming", "Embedded C++", "RP2040", "Python"]
+tags: ["MPC", "Kalman Filter", "System Identification", "Quadratic Programming", "Embedded C++", "RP2040", "Python", "MediaPipe"]
 
 featured: false
 
@@ -25,6 +25,9 @@ videos:
   - youtubeId: "CYC12x9Vnl4"
     title: "Bicopter arm: open loop vs MPC, push test, 75° swings and the safety envelope"
     caption: "Open loop vs MPC on the same task, a push test, 75° swings, and the soft angle envelope, with live telemetry"
+  - youtubeId: "1tN2JHXynts"
+    title: "Bicopter arm following hand gestures tracked with MediaPipe"
+    caption: "Hand control: the arm follows palm tilt from a webcam, with gestures to level, run demos and kill the motors"
 ---
 
 ## Overview
@@ -165,6 +168,22 @@ Models were scored by their 0.5 s prediction error (the MPC horizon) on runs the
 | Guards | Stop at +42° / −44°. A gyro-only angle must agree with the estimate within 6°; a non-finite estimate, or 1.5 s of Wi-Fi silence, stops the motors; PWM capped at 120/255 |
 
 **Verification before hardware.** A host simulator compiles the unchanged firmware sources against a 1 kHz nonlinear plant with stick-slip friction, motor lag and delay, and sensor noise. It also emulates the board's solve times, so late and dropped ticks behave as they do on hardware. It predicted 2.1% overshoot on ±5° steps; the hardware gave 2.0%.
+
+## Hand control with MediaPipe
+
+The same filter and MPC, with a new reference source: a laptop webcam tracks my hand and streams angle setpoints to the board over Wi-Fi. The controller is unchanged; only the setpoint and the command link are new.
+
+- **Perception.** MediaPipe HandLandmarker finds 21 hand landmarks at ~30 fps (16.6 ms per frame on CPU). The tilt of the wrist-to-knuckle vector, smoothed and passed through a deadband, sets the target angle (±30° at about 50° of hand tilt). The MPC's slew limit and soft envelope still apply, so a jumpy hand can't ask for more than the controller allows.
+- **Gestures.** Rule-based finger-extension checks, no training data. Open palm starts and tracks, a fist levels the arm, two or three fingers run square-wave or sine demos, and a raised middle finger kills the motors. A debounced state machine acts on each change of gesture, and it is unit-tested with fake frames.
+- **Link.** UDP setpoints at 25 Hz with a keep-alive. A kill is repeated until the next start, so one lost packet can't leave the motors on. New watchdogs on the board level the arm after 3 s without a setpoint and stop it after 8 s.
+
+| Metric | Result |
+|---|---|
+| Tracking, slow hand moves | 2.3° RMS error |
+| Tracking, fast sweeps | 4.2° RMS error, ~80 ms setpoint-to-arm lag |
+| MPC solve time | 1.5 ms mean, 1.7 ms max, 0 missed ticks |
+
+The hardest part was the link, not the vision. Logging the setpoints the laptop sent next to the ones the board received showed about 90% of commands being lost on a phone hotspot. That loss caused the arm to drop to level mid-move and made the kill gesture unreliable. Moving to a 2.4 GHz network, turning off Wi-Fi power saving and lengthening the watchdogs brought delivery to about 90%.
 
 ## Hard problems
 
