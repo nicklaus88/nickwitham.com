@@ -20,7 +20,10 @@ featured: false
 
 draft: false
 
-# TODO: add the demo video here once it is on YouTube.
+videos:
+  - youtubeId: "s4qf8xjVqCQ"
+    title: "SO-101 arm putting Lego bricks in a bowl, after training only in simulation"
+    caption: "Simulated training demonstrations, then the same policy on the real arm: blue, red, yellow and white bricks"
 ---
 
 ## Overview
