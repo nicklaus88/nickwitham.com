@@ -12,15 +12,13 @@ coverAlt: "A Clearpath Husky A200 with a lidar, a camera mast and a GPS antenna
 category: "research"
 org: "Computer Vision and Sensing Systems (COVISS) Lab, UF"
 role: "Navigation stack and simulation"
-# TODO: confirm. This is the date of the first hardware notes in the repo.
 dateStart: 2026-11-17
 
 tags: ["ROS 2", "Nav2", "EKF", "GPS", "Lidar", "Sensor Fusion", "Clearpath Husky"]
 
 featured: false
 
-# Hidden from the live site until this is false.
-draft: true
+draft: false
 
 videos:
   - youtubeId: "NRgFDhXRKK0"
